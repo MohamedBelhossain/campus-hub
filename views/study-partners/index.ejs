@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Partenaires d'Étude | Campus Hub</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="/css/main.css"/>
+</head>
+<body>
+<%- include('../partials/navbar') %>
+<div class="page-header">
+  <div class="container">
+    <h1>🤝 Trouver un Partenaire d'Étude</h1>
+    <p class="subtitle">Connectez-vous avec des étudiants qui partagent vos modules</p>
+  </div>
+</div>
+<div class="container section">
+  <form method="GET" action="/study-partners" class="filter-bar">
+    <div class="form-group">
+      <label>Faculté</label>
+      <select name="faculty" class="form-control">
+        <option value="">Toutes</option>
+        <% FACULTIES.forEach(function(f) { %>
+          <option value="<%= f %>" <%= filters.faculty === f ? 'selected' : '' %>><%= f %></option>
+        <% }) %>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>Matière</label>
+      <input type="text" name="subject" class="form-control" placeholder="Ex: Analyse, POO..." value="<%= filters.subject || '' %>"/>
+    </div>
+    <button type="submit" class="btn btn-primary">🔍 Filtrer</button>
+    <a href="/study-partners" class="btn btn-outline">Réinitialiser</a>
+  </form>
+
+  <div class="section-header">
+    <h2><span><%= partners.length %></span> partenaire<%= partners.length !== 1 ? 's' : '' %></h2>
+    <% if (session.userId) { %>
+      <a href="/study-partners/create" class="btn btn-primary">➕ Créer mon profil</a>
+    <% } else { %>
+      <a href="/auth/login" class="btn btn-outline">Connectez-vous</a>
+    <% } %>
+  </div>
+
+  <% if (partners.length === 0) { %>
+    <div class="empty-state">
+      <span class="icon">🔍</span>
+      <h3>Aucun partenaire trouvé</h3>
+      <p>Soyez le premier à créer votre profil!</p>
+    </div>
+  <% } else { %>
+    <div class="grid grid-4">
+      <% partners.forEach(function(p) { %>
+        <div class="person-card">
+          <img src="/images/default-avatar.png" class="avatar avatar-lg" style="margin:0 auto;" alt="avatar"/>
+          <div class="name"><%= p.user ? p.user.name : 'Étudiant' %></div>
+          <div class="role">
+            <span class="faculty-badge faculty-<%= p.faculty %>"><%= p.faculty %></span> • <%= p.level %>
+          </div>
+          <div class="subject">📖 <%= p.subject %></div>
+          <% if (p.description) { %>
+            <p class="desc"><%= p.description %></p>
+          <% } %>
+          <div class="contact-links">
+            <% if (p.whatsapp) { %>
+              <a href="https://wa.me/<%= p.whatsapp %>" target="_blank" class="contact-btn wa">WhatsApp</a>
+            <% } %>
+            <% if (p.instagram) { %>
+              <a href="https://instagram.com/<%= p.instagram %>" target="_blank" class="contact-btn ig">Instagram</a>
+            <% } %>
+          </div>
+        </div>
+      <% }) %>
+    </div>
+  <% } %>
+</div>
+<%- include('../partials/footer') %>
+<script src="/js/main.js"></script>
+</body>
+</html>

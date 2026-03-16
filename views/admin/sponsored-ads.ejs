@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Annonces Sponsorisées | Admin Campus Hub</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="/css/main.css"/>
+</head>
+<body>
+<div class="admin-layout">
+  <div class="admin-sidebar">
+    <div class="brand">⚙ Campus Hub Admin</div>
+    <nav class="admin-nav">
+      <a href="/admin">📊 Dashboard</a>
+      <a href="/admin/users">👥 Utilisateurs</a>
+      <a href="/admin/resources?status=pending">📚 Ressources</a>
+      <a href="/admin/posts">📌 Publications</a>
+      <a href="/admin/sponsored-ads" class="active">💰 Annonces Sponsorisées</a>
+      <div style="border-top:1px solid rgba(255,255,255,.1);margin:16px 0;"></div>
+      <a href="/">🏠 Voir le site</a>
+      <a href="/auth/logout" style="color:#f87171;">🚪 Déconnexion</a>
+    </nav>
+  </div>
+
+  <div class="admin-main">
+    <div class="admin-topbar">
+      <h1 style="font-size:1.5rem;">💰 Annonces Sponsorisées</h1>
+      <a href="/admin/sponsored-ads/create" class="btn btn-primary">➕ Nouvelle annonce</a>
+    </div>
+
+    <% if (success && success.length) { %>
+      <% success.forEach(msg => { %>
+        <div class="alert alert-success" style="margin-bottom:16px;"><span>✓</span> <%= msg %></div>
+      <% }) %>
+    <% } %>
+
+    <div class="card">
+      <% if (ads.length === 0) { %>
+        <div class="empty-state" style="padding:40px;">
+          <span class="icon">💰</span>
+          <h3>Aucune annonce sponsorisée</h3>
+          <p>Créez la première annonce pour un partenaire commercial.</p>
+          <a href="/admin/sponsored-ads/create" class="btn btn-primary" style="margin-top:16px;">➕ Créer une annonce</a>
+        </div>
+      <% } else { %>
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>Entreprise</th>
+                <th>Titre</th>
+                <th>Placement</th>
+                <th>Période</th>
+                <th>Clics</th>
+                <th>Statut</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% ads.forEach(ad => { %>
+                <tr>
+                  <td>
+                    <div style="font-weight:600;"><%= ad.business_name %></div>
+                    <div style="font-size:.75rem;color:var(--text-muted);"><%= ad.contact %></div>
+                  </td>
+                  <td>
+                    <div><%= ad.title %></div>
+                    <% if (ad.link) { %>
+                      <a href="<%= ad.link %>" target="_blank" style="font-size:.75rem;">🔗 Lien</a>
+                    <% } %>
+                  </td>
+                  <td>
+                    <span class="tag"><%= ad.placement %></span>
+                  </td>
+                  <td style="font-size:.8rem;">
+                    <div><%= new Date(ad.starts_at).toLocaleDateString('fr-FR') %></div>
+                    <div style="color:var(--text-muted);">→ <%= new Date(ad.ends_at).toLocaleDateString('fr-FR') %></div>
+                  </td>
+                  <td style="font-weight:600;color:var(--primary);"><%= ad.click_count %></td>
+                  <td>
+                    <span class="status <%= ad.is_active ? 'status-active' : 'status-inactive' %>">
+                      <%= ad.is_active ? 'Active' : 'Inactive' %>
+                    </span>
+                  </td>
+                  <td style="white-space:nowrap;">
+                    <div style="display:flex;gap:4px;">
+                      <form action="/admin/sponsored-ads/<%= ad.id %>/toggle" method="POST" style="display:inline;">
+                        <button class="btn <%= ad.is_active ? 'btn-outline' : 'btn-success' %> btn-xs">
+                          <%= ad.is_active ? '⏸' : '▶' %>
+                        </button>
+                      </form>
+                      <form action="/admin/sponsored-ads/<%= ad.id %>/delete" method="POST"
+                            onsubmit="return confirm('Supprimer cette annonce?')" style="display:inline;">
+                        <button class="btn btn-danger btn-xs">🗑</button>
+                      </form>
+                    </div>
+                  </td>
+                </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        </div>
+      <% } %>
+    </div>
+  </div>
+</div>
+<script src="/js/main.js"></script>
+</body>
+</html>

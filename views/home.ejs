@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Campus Hub - Université Abdelmalek Essaâdi</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="/css/main.css"/>
+</head>
+<body>
+
+<%- include('partials/navbar') %>
+
+<% if (success && success.length) { %>
+  <div class="alerts-container">
+    <% success.forEach(function(msg) { %>
+      <div class="alert alert-success"><span>✓</span> <%= msg %><button class="alert-close" onclick="this.parentElement.remove()">×</button></div>
+    <% }) %>
+  </div>
+<% } %>
+
+<div class="hero">
+  <div class="hero-inner">
+    <h1>La plateforme des étudiants de l'<em>UAE</em></h1>
+    <p>Ressources académiques, partenaires d'étude, cours particuliers, aide PFE et petites annonces.</p>
+    <div class="hero-btns">
+      <a href="/resources" class="btn btn-accent">📚 Voir les ressources</a>
+      <% if (!session.userId) { %>
+        <a href="/auth/register" class="btn btn-outline" style="color:#fff;border-color:rgba(255,255,255,.4);">S'inscrire gratuitement</a>
+      <% } %>
+    </div>
+    <div class="hero-stats">
+      <div class="hero-stat"><div class="num">ENSA</div><div class="lbl">École Nationale</div></div>
+      <div class="hero-stat"><div class="num">FST</div><div class="lbl">Fac. Sciences & Tech</div></div>
+      <div class="hero-stat"><div class="num">FS</div><div class="lbl">Fac. des Sciences</div></div>
+    </div>
+  </div>
+</div>
+
+<div class="container section">
+  <div class="feature-grid">
+    <a href="/resources" class="feature-card"><span class="icon">📚</span><h3>Ressources</h3><p>Examens, TD corrigés, résumés</p></a>
+    <a href="/study-partners" class="feature-card"><span class="icon">🤝</span><h3>Partenaires d'étude</h3><p>Trouvez un binôme de révision</p></a>
+    <a href="/teach-me" class="feature-card"><span class="icon">🎓</span><h3>Teach Me</h3><p>Cours particuliers entre étudiants</p></a>
+    <a href="/pfe-help" class="feature-card"><span class="icon">💡</span><h3>Aide PFE</h3><p>Projets de fin d'études</p></a>
+    <a href="/classified-ads" class="feature-card"><span class="icon">📌</span><h3>Annonces</h3><p>Chambres, laptops, livres...</p></a>
+  </div>
+
+  <% if (resources && resources.length > 0) { %>
+  <div class="section-header">
+    <h2>📚 Dernières <span>Ressources</span></h2>
+    <a href="/resources" class="btn btn-outline btn-sm">Voir tout</a>
+  </div>
+  <div class="grid grid-3" style="margin-bottom:40px;">
+    <% resources.forEach(function(r) { %>
+      <div class="resource-card">
+        <div>
+          <span class="type-badge badge-<%= r.type %>"><%= r.type %></span>
+          <span class="faculty-badge faculty-<%= r.faculty %>" style="margin-left:6px;"><%= r.faculty %></span>
+        </div>
+        <h3><a href="/resources/<%= r.id %>" style="color:inherit;text-decoration:none;"><%= r.title %></a></h3>
+        <div class="meta">
+          <span>📖 <%= r.module %></span>
+          <span>🎓 <%= r.level %></span>
+          <span>⬇ <%= r.download_count %></span>
+        </div>
+        <a href="/resources/<%= r.id %>/download" class="btn btn-primary btn-sm">⬇ Télécharger</a>
+      </div>
+    <% }) %>
+  </div>
+  <% } %>
+
+  <% if (teachingAds && teachingAds.length > 0) { %>
+  <div class="section-header">
+    <h2>🎓 <span>Teach Me</span> — Cours Particuliers</h2>
+    <a href="/teach-me" class="btn btn-outline btn-sm">Voir tout</a>
+  </div>
+  <div class="grid grid-4" style="margin-bottom:40px;">
+    <% teachingAds.forEach(function(ad) { %>
+      <div class="person-card">
+        <img src="/images/default-avatar.png" class="avatar avatar-lg" style="margin:0 auto;" alt="avatar"/>
+        <div class="name"><%= ad.tutor ? ad.tutor.name : 'Tuteur' %></div>
+        <div class="subject"><%= ad.subject %></div>
+        <div style="font-size:.9rem;font-weight:700;color:var(--primary);margin-top:6px;"><%= parseFloat(ad.price_per_hour).toFixed(0) %> DH/h</div>
+        <% if (ad.whatsapp) { %>
+          <div class="contact-links">
+            <a href="https://wa.me/<%= ad.whatsapp %>" target="_blank" class="contact-btn wa">WhatsApp</a>
+          </div>
+        <% } %>
+      </div>
+    <% }) %>
+  </div>
+  <% } %>
+
+  <% if (pfePosts && pfePosts.length > 0) { %>
+  <div class="section-header">
+    <h2>💡 Aide <span>PFE</span></h2>
+    <a href="/pfe-help" class="btn btn-outline btn-sm">Voir tout</a>
+  </div>
+  <div class="grid grid-4" style="margin-bottom:40px;">
+    <% pfePosts.forEach(function(p) { %>
+      <div class="ad-card">
+        <span class="tag tag-<%= p.type %>"><%= p.type === 'offer' ? '🛠 Offre' : '🙋 Demande' %></span>
+        <h3 style="font-size:.95rem;"><a href="/pfe-help/<%= p.id %>" style="color:inherit;text-decoration:none;"><%= p.title %></a></h3>
+        <% if (p.price) { %><div class="price-tag"><%= parseFloat(p.price).toFixed(0) %> DH</div><% } %>
+      </div>
+    <% }) %>
+  </div>
+  <% } %>
+
+  <% if (classifiedAds && classifiedAds.length > 0) { %>
+  <div class="section-header">
+    <h2>📌 Petites <span>Annonces</span></h2>
+    <a href="/classified-ads" class="btn btn-outline btn-sm">Voir tout</a>
+  </div>
+  <div class="grid grid-4" style="margin-bottom:40px;">
+    <% classifiedAds.forEach(function(ad) { %>
+      <div class="ad-card">
+        <span class="tag tag-<%= ad.category %>"><%= ad.category %></span>
+        <h3 style="font-size:.95rem;"><a href="/classified-ads/<%= ad.id %>" style="color:inherit;text-decoration:none;"><%= ad.title %></a></h3>
+        <% if (ad.price) { %><div class="price-tag"><%= parseFloat(ad.price).toFixed(0) %> DH</div><% } %>
+      </div>
+    <% }) %>
+  </div>
+  <% } %>
+
+</div>
+
+<%- include('partials/footer') %>
+<script src="/js/main.js"></script>
+</body>
+</html>

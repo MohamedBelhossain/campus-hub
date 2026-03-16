@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title><%= typeof title !== 'undefined' ? title : 'Campus Hub' %> | Campus Hub UAE</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="/css/main.css"/>
+</head>
+<body>
+<%- include('../../partials/navbar') %>
+<%- if (success && success.length) { %>
+  <div class="alerts-container">
+    <% success.forEach(msg => { %>
+      <div class="alert alert-success"><span>✓</span> <%= msg %><button class="alert-close" onclick="this.parentElement.remove()">×</button></div>
+    <% }) %>
+  </div>
+<%- } %>
+<%- if (error && error.length) { %>
+  <div class="alerts-container">
+    <% error.forEach(msg => { %>
+      <div class="alert alert-error"><span>⚠</span> <%= msg %><button class="alert-close" onclick="this.parentElement.remove()">×</button></div>
+    <% }) %>
+  </div>
+<%- } %>
+<div class="page-wrapper">
+<main class="main-content">
+
+<%- include('../../layouts/main', { body: `
+<div class="container section">
+  <div style="margin-bottom:16px;">
+    <a href="/classified-ads" style="color:var(--text-muted);font-size:.875rem;text-decoration:none;">← Retour aux annonces</a>
+  </div>
+
+  <div style="display:grid;grid-template-columns:2fr 1fr;gap:24px;">
+
+    <!-- Main content -->
+    <div>
+      <div class="card">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px;">
+          <span class="tag tag-<%= ad.category %>"><%= CATEGORIES[ad.category] %></span>
+          <% if (ad.is_sold) { %>
+            <span class="status status-inactive">Vendu / Non disponible</span>
+          <% } else { %>
+            <span class="status status-active">Disponible</span>
+          <% } %>
+        </div>
+
+        <h1 style="font-size:1.5rem;margin-bottom:12px;"><%= ad.title %></h1>
+
+        <% if (ad.price) { %>
+          <div style="font-family:'Syne',sans-serif;font-size:2rem;font-weight:800;color:var(--primary);margin-bottom:16px;">
+            <%= parseFloat(ad.price).toFixed(0) %> DH
+          </div>
+        <% } else { %>
+          <div style="font-size:1.1rem;color:var(--text-muted);margin-bottom:16px;">Prix: À discuter</div>
+        <% } %>
+
+        <div style="white-space:pre-line;font-size:.95rem;line-height:1.7;color:var(--text);">
+          <%= ad.description %>
+        </div>
+
+        <% if (ad.location) { %>
+          <div style="margin-top:16px;padding:12px;background:var(--surface2);border-radius:8px;font-size:.875rem;">
+            📍 <strong>Localisation:</strong> <%= ad.location %>
+          </div>
+        <% } %>
+
+        <div style="margin-top:16px;font-size:.8rem;color:var(--text-muted);">
+          Publié le <%= new Date(ad.created_at).toLocaleDateString('fr-FR', {day:'numeric',month:'long',year:'numeric'}) %>
+        </div>
+
+        <% if (session.userId && (session.userId == ad.user_id || session.userRole === 'admin')) { %>
+          <div style="display:flex;gap:10px;margin-top:20px;padding-top:16px;border-top:1px solid var(--border);">
+            <% if (!ad.is_sold && session.userId == ad.user_id) { %>
+              <form action="/classified-ads/<%= ad.id %>/sold" method="POST">
+                <button class="btn btn-success btn-sm">✓ Marquer vendu</button>
+              </form>
+            <% } %>
+            <form action="/classified-ads/<%= ad.id %>/delete" method="POST"
+                  onsubmit="return confirm('Supprimer cette annonce définitivement?')">
+              <button class="btn btn-danger btn-sm">🗑 Supprimer</button>
+            </form>
+          </div>
+        <% } %>
+      </div>
+    </div>
+
+    <!-- Sidebar: seller info -->
+    <div>
+      <div class="card">
+        <h3 style="font-size:.95rem;margin-bottom:16px;">👤 Vendeur / Annonceur</h3>
+        <div style="text-align:center;margin-bottom:16px;">
+          <img src="<%= ad.seller && ad.seller.profile_picture ? '/uploads/avatars/' + ad.seller.profile_picture : '/images/default-avatar.png' %>"
+               class="avatar avatar-lg" style="margin:0 auto 10px;"
+               alt="avatar" onerror="this.src='/images/default-avatar.png'"/>
+          <div style="font-weight:600;font-family:'Syne',sans-serif;"><%= ad.seller ? ad.seller.name : 'Anonyme' %></div>
+          <% if (ad.seller && ad.seller.faculty) { %>
+            <span class="faculty-badge faculty-<%= ad.seller.faculty %>"><%= ad.seller.faculty %></span>
+          <% } %>
+        </div>
+
+        <h4 style="font-size:.85rem;color:var(--text-muted);margin-bottom:10px;">Contact</h4>
+        <div style="font-size:.9rem;padding:10px;background:var(--surface2);border-radius:8px;word-break:break-all;">
+          <%= ad.contact %>
+        </div>
+
+        <% if (ad.contact && (ad.contact.startsWith('0') || ad.contact.startsWith('+')) ) { %>
+          <a href="https://wa.me/<%= ad.contact.replace(/[^0-9]/g,'') %>"
+             target="_blank" class="contact-btn wa"
+             style="display:flex;justify-content:center;margin-top:12px;border-radius:8px;padding:10px;">
+            WhatsApp
+          </a>
+        <% } %>
+      </div>
+
+      <div class="card" style="margin-top:16px;">
+        <h4 style="font-size:.85rem;color:var(--text-muted);margin-bottom:8px;">⚠ Conseils de sécurité</h4>
+        <ul style="font-size:.8rem;color:var(--text-muted);padding-left:16px;line-height:1.8;">
+          <li>Rencontrez-vous dans un lieu public</li>
+          <li>Vérifiez le produit avant de payer</li>
+          <li>Méfiez-vous des prix trop bas</li>
+          <li>Préférez le paiement en main propre</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+` }) %>
+
+</main>
+<aside class="sidebar">
+  <%- include('../../partials/sidebar') %>
+</aside>
+</div>
+<%- include('../../partials/footer') %>
+<script src="/js/main.js"></script>
+</body>
+</html>

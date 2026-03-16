@@ -1,0 +1,47 @@
+<footer>
+  <div class="footer-inner">
+    <div class="footer-grid">
+      <div>
+        <div class="brand">Campus<span style="color:#f59e0b;">.</span>Hub</div>
+        <p>La plateforme académique des étudiants de l'Université Abdelmalek Essaâdi. Partagez, apprenez, progressez ensemble.</p>
+      </div>
+      <div>
+        <h4>Modules</h4>
+        <ul>
+          <li><a href="/resources">📚 Ressources</a></li>
+          <li><a href="/study-partners">🤝 Partenaires</a></li>
+          <li><a href="/teach-me">🎓 Teach Me</a></li>
+          <li><a href="/pfe-help">💡 Aide PFE</a></li>
+          <li><a href="/classified-ads">📢 Annonces</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Facultés</h4>
+        <ul>
+          <li><a href="/resources?faculty=ENSA">ENSA Tétouan</a></li>
+          <li><a href="/resources?faculty=FST">FST Tétouan</a></li>
+          <li><a href="/resources?faculty=FS">FS Tétouan</a></li>
+          <li><a href="/resources?faculty=FPL">FPL Larache</a></li>
+          <li><a href="/resources?faculty=ENCG">ENCG Tétouan</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Compte</h4>
+        <ul>
+          <% if (currentUser) { %>
+            <li><a href="/dashboard">Tableau de bord</a></li>
+            <li><a href="/profile">Mon profil</a></li>
+            <li><a href="/auth/logout">Déconnexion</a></li>
+          <% } else { %>
+            <li><a href="/auth/register">S'inscrire</a></li>
+            <li><a href="/auth/login">Se connecter</a></li>
+          <% } %>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© <%= new Date().getFullYear() %> Campus Hub — Université Abdelmalek Essaâdi</span>
+      <span>Made with ❤ for UAE students</span>
+    </div>
+  </div>
+</footer>

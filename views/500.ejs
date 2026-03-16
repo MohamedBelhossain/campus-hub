@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>500 - Erreur serveur | Campus Hub</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="/css/main.css"/>
+</head>
+<body>
+  <div style="min-height:100vh;display:flex;align-items:center;justify-content:center;text-align:center;padding:40px;">
+    <div>
+      <div style="font-size:6rem;line-height:1;">500</div>
+      <h1 style="font-size:1.75rem;margin:16px 0 8px;">Erreur serveur</h1>
+      <p style="color:var(--text-muted);margin-bottom:16px;">Une erreur inattendue s'est produite.</p>
+      <% if (locals.message) { %>
+        <p style="font-size:.8rem;color:var(--text-muted);margin-bottom:32px;font-family:monospace;"><%= message %></p>
+      <% } %>
+      <a href="/" class="btn btn-primary">← Retour à l'accueil</a>
+    </div>
+  </div>
+</body>
+</html>

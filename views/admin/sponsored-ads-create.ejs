@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Nouvelle Annonce Sponsorisée | Admin Campus Hub</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="/css/main.css"/>
+</head>
+<body>
+<div class="admin-layout">
+  <div class="admin-sidebar">
+    <div class="brand">⚙ Campus Hub Admin</div>
+    <nav class="admin-nav">
+      <a href="/admin">📊 Dashboard</a>
+      <a href="/admin/users">👥 Utilisateurs</a>
+      <a href="/admin/resources?status=pending">📚 Ressources</a>
+      <a href="/admin/posts">📌 Publications</a>
+      <a href="/admin/sponsored-ads" class="active">💰 Annonces Sponsorisées</a>
+      <div style="border-top:1px solid rgba(255,255,255,.1);margin:16px 0;"></div>
+      <a href="/">🏠 Voir le site</a>
+      <a href="/auth/logout" style="color:#f87171;">🚪 Déconnexion</a>
+    </nav>
+  </div>
+
+  <div class="admin-main">
+    <div class="admin-topbar">
+      <h1 style="font-size:1.5rem;">➕ Nouvelle Annonce Sponsorisée</h1>
+      <a href="/admin/sponsored-ads" class="btn btn-outline btn-sm">← Retour</a>
+    </div>
+
+    <div class="card" style="max-width:700px;">
+      <% if (typeof errors !== 'undefined' && errors.length) { %>
+        <ul class="error-list" style="margin-bottom:20px;">
+          <% errors.forEach(e => { %><li><%= e %></li><% }) %>
+        </ul>
+      <% } %>
+
+      <form action="/admin/sponsored-ads" method="POST" enctype="multipart/form-data">
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>Nom de l'entreprise *</label>
+            <input type="text" name="business_name" class="form-control"
+                   placeholder="Ex: CopyPress Tétouan"
+                   value="<%= old.business_name || '' %>" required/>
+          </div>
+          <div class="form-group">
+            <label>Contact *</label>
+            <input type="text" name="contact" class="form-control"
+                   placeholder="Téléphone ou email"
+                   value="<%= old.contact || '' %>" required/>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Titre de l'annonce *</label>
+          <input type="text" name="title" class="form-control"
+                 placeholder="Ex: Impression & Reliure PFE — Prix étudiants"
+                 value="<%= old.title || '' %>" required/>
+        </div>
+
+        <div class="form-group">
+          <label>Description</label>
+          <textarea name="description" class="form-control" rows="3"
+                    placeholder="Courte description de l'offre..."><%= old.description || '' %></textarea>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>Lien (URL)</label>
+            <input type="url" name="link" class="form-control"
+                   placeholder="https://..."
+                   value="<%= old.link || '' %>"/>
+          </div>
+          <div class="form-group">
+            <label>Placement</label>
+            <select name="placement" class="form-control">
+              <option value="sidebar" <%= old.placement === 'sidebar' ? 'selected' : '' %>>Sidebar (barre latérale)</option>
+              <option value="banner"  <%= old.placement === 'banner'  ? 'selected' : '' %>>Banner (en-tête de page)</option>
+              <option value="feed"    <%= old.placement === 'feed'    ? 'selected' : '' %>>Feed (dans le contenu)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>Date de début *</label>
+            <input type="date" name="starts_at" class="form-control"
+                   value="<%= old.starts_at || new Date().toISOString().split('T')[0] %>" required/>
+          </div>
+          <div class="form-group">
+            <label>Date de fin *</label>
+            <input type="date" name="ends_at" class="form-control"
+                   value="<%= old.ends_at || '' %>" required/>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Image (optionnel)</label>
+          <input type="file" name="image" class="form-control" accept=".jpg,.jpeg,.png,.webp"/>
+          <div class="form-hint">JPG, PNG ou WEBP — max 5MB</div>
+        </div>
+
+        <div style="display:flex;gap:12px;margin-top:8px;">
+          <button type="submit" class="btn btn-primary">💰 Créer l'annonce</button>
+          <a href="/admin/sponsored-ads" class="btn btn-outline">Annuler</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+<script src="/js/main.js"></script>
+</body>
+</html>

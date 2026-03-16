@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Utilisateurs | Admin Campus Hub</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="/css/main.css"/>
+</head>
+<body>
+<div class="admin-layout">
+  <div class="admin-sidebar">
+    <div class="brand">⚙ Campus Hub Admin</div>
+    <nav class="admin-nav">
+      <a href="/admin">📊 Dashboard</a>
+      <a href="/admin/users" class="active">👥 Utilisateurs</a>
+      <a href="/admin/resources?status=pending">📚 Ressources</a>
+      <a href="/admin/posts">📌 Publications</a>
+      <a href="/admin/sponsored-ads">💰 Annonces Sponsorisées</a>
+      <div style="border-top:1px solid rgba(255,255,255,.1);margin:16px 0;"></div>
+      <a href="/">🏠 Voir le site</a>
+      <a href="/auth/logout" style="color:#f87171;">🚪 Déconnexion</a>
+    </nav>
+  </div>
+
+  <div class="admin-main">
+    <div class="admin-topbar">
+      <h1 style="font-size:1.5rem;">👥 Gestion des Utilisateurs</h1>
+      <span style="font-size:.875rem;color:var(--text-muted);"><%= users.length %> utilisateurs</span>
+    </div>
+
+    <% if (success && success.length) { %>
+      <% success.forEach(msg => { %>
+        <div class="alert alert-success" style="margin-bottom:16px;"><span>✓</span> <%= msg %></div>
+      <% }) %>
+    <% } %>
+
+    <div class="card">
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>Utilisateur</th>
+              <th>Email</th>
+              <th>Faculté</th>
+              <th>Niveau</th>
+              <th>Rôle</th>
+              <th>Statut</th>
+              <th>Inscrit le</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% users.forEach(u => { %>
+              <tr>
+                <td>
+                  <div style="display:flex;align-items:center;gap:10px;">
+                    <img src="<%= u.profile_picture ? '/uploads/avatars/' + u.profile_picture : '/images/default-avatar.png' %>"
+                         class="avatar avatar-sm" alt=""
+                         onerror="this.src='/images/default-avatar.png'"/>
+                    <span style="font-weight:500;"><%= u.name %></span>
+                  </div>
+                </td>
+                <td style="font-size:.8rem;color:var(--text-muted);"><%= u.email %></td>
+                <td>
+                  <% if (u.faculty) { %>
+                    <span class="faculty-badge faculty-<%= u.faculty %>"><%= u.faculty %></span>
+                  <% } else { %>—<% } %>
+                </td>
+                <td><%= u.level || '—' %></td>
+                <td>
+                  <span class="status <%= u.role === 'admin' ? 'status-approved' : 'status-pending' %>">
+                    <%= u.role %>
+                  </span>
+                </td>
+                <td>
+                  <span class="status <%= u.is_active ? 'status-active' : 'status-inactive' %>">
+                    <%= u.is_active ? 'Actif' : 'Suspendu' %>
+                  </span>
+                </td>
+                <td style="font-size:.78rem;color:var(--text-muted);">
+                  <%= new Date(u.created_at).toLocaleDateString('fr-FR') %>
+                </td>
+                <td>
+                  <% if (u.role !== 'admin') { %>
+                    <form action="/admin/users/<%= u.id %>/toggle" method="POST"
+                          onsubmit="return confirm('<%= u.is_active ? 'Suspendre' : 'Réactiver' %> cet utilisateur?')">
+                      <button class="btn <%= u.is_active ? 'btn-danger' : 'btn-success' %> btn-xs">
+                        <%= u.is_active ? '🚫 Suspendre' : '✓ Réactiver' %>
+                      </button>
+                    </form>
+                  <% } else { %>
+                    <span style="font-size:.75rem;color:var(--text-muted);">—</span>
+                  <% } %>
+                </td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="/js/main.js"></script>
+</body>
+</html>

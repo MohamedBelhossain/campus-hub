@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Publications | Admin Campus Hub</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="/css/main.css"/>
+</head>
+<body>
+<div class="admin-layout">
+  <div class="admin-sidebar">
+    <div class="brand">⚙ Campus Hub Admin</div>
+    <nav class="admin-nav">
+      <a href="/admin">📊 Dashboard</a>
+      <a href="/admin/users">👥 Utilisateurs</a>
+      <a href="/admin/resources?status=pending">📚 Ressources</a>
+      <a href="/admin/posts" class="active">📌 Publications</a>
+      <a href="/admin/sponsored-ads">💰 Annonces Sponsorisées</a>
+      <div style="border-top:1px solid rgba(255,255,255,.1);margin:16px 0;"></div>
+      <a href="/">🏠 Voir le site</a>
+      <a href="/auth/logout" style="color:#f87171;">🚪 Déconnexion</a>
+    </nav>
+  </div>
+
+  <div class="admin-main">
+    <div class="admin-topbar">
+      <h1 style="font-size:1.5rem;">📌 Gestion des Publications</h1>
+    </div>
+
+    <% if (success && success.length) { %>
+      <% success.forEach(msg => { %>
+        <div class="alert alert-success" style="margin-bottom:16px;"><span>✓</span> <%= msg %></div>
+      <% }) %>
+    <% } %>
+
+    <!-- Teaching Ads -->
+    <div class="card" style="margin-bottom:24px;">
+      <div class="card-header">
+        <h3>🎓 Annonces Cours Particuliers (<%= teachingAds.length %>)</h3>
+      </div>
+      <% if (teachingAds.length === 0) { %>
+        <p style="color:var(--text-muted);font-size:.875rem;">Aucune annonce.</p>
+      <% } else { %>
+        <div class="table-wrapper">
+          <table>
+            <thead><tr><th>Matière</th><th>Tuteur</th><th>Prix/h</th><th>Date</th><th>Action</th></tr></thead>
+            <tbody>
+              <% teachingAds.forEach(ad => { %>
+                <tr>
+                  <td><strong><%= ad.subject %></strong></td>
+                  <td style="font-size:.85rem;"><%= ad.tutor ? ad.tutor.name : '—' %></td>
+                  <td><%= parseFloat(ad.price_per_hour).toFixed(0) %> DH</td>
+                  <td style="font-size:.78rem;color:var(--text-muted);"><%= new Date(ad.created_at).toLocaleDateString('fr-FR') %></td>
+                  <td>
+                    <form action="/admin/posts/teaching/<%= ad.id %>/delete" method="POST"
+                          onsubmit="return confirm('Supprimer?')">
+                      <button class="btn btn-danger btn-xs">🗑</button>
+                    </form>
+                  </td>
+                </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        </div>
+      <% } %>
+    </div>
+
+    <!-- PFE Posts -->
+    <div class="card" style="margin-bottom:24px;">
+      <div class="card-header">
+        <h3>💡 Annonces PFE (<%= pfePosts.length %>)</h3>
+      </div>
+      <% if (pfePosts.length === 0) { %>
+        <p style="color:var(--text-muted);font-size:.875rem;">Aucune annonce.</p>
+      <% } else { %>
+        <div class="table-wrapper">
+          <table>
+            <thead><tr><th>Titre</th><th>Type</th><th>Auteur</th><th>Prix</th><th>Date</th><th>Action</th></tr></thead>
+            <tbody>
+              <% pfePosts.forEach(p => { %>
+                <tr>
+                  <td style="max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"><%= p.title %></td>
+                  <td><span class="tag tag-<%= p.type %>"><%= p.type === 'offer' ? 'Offre' : 'Demande' %></span></td>
+                  <td style="font-size:.85rem;"><%= p.author ? p.author.name : '—' %></td>
+                  <td><%= p.price ? parseFloat(p.price).toFixed(0) + ' DH' : 'Négociable' %></td>
+                  <td style="font-size:.78rem;color:var(--text-muted);"><%= new Date(p.created_at).toLocaleDateString('fr-FR') %></td>
+                  <td>
+                    <form action="/admin/posts/pfe/<%= p.id %>/delete" method="POST"
+                          onsubmit="return confirm('Supprimer?')">
+                      <button class="btn btn-danger btn-xs">🗑</button>
+                    </form>
+                  </td>
+                </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        </div>
+      <% } %>
+    </div>
+
+    <!-- Classified Ads -->
+    <div class="card" style="margin-bottom:24px;">
+      <div class="card-header">
+        <h3>📌 Petites Annonces (<%= classifiedAds.length %>)</h3>
+      </div>
+      <% if (classifiedAds.length === 0) { %>
+        <p style="color:var(--text-muted);font-size:.875rem;">Aucune annonce.</p>
+      <% } else { %>
+        <div class="table-wrapper">
+          <table>
+            <thead><tr><th>Titre</th><th>Catégorie</th><th>Vendeur</th><th>Prix</th><th>Statut</th><th>Action</th></tr></thead>
+            <tbody>
+              <% classifiedAds.forEach(ad => { %>
+                <tr>
+                  <td style="max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"><%= ad.title %></td>
+                  <td style="font-size:.8rem;"><%= ad.category %></td>
+                  <td style="font-size:.85rem;"><%= ad.seller ? ad.seller.name : '—' %></td>
+                  <td><%= ad.price ? parseFloat(ad.price).toFixed(0) + ' DH' : '—' %></td>
+                  <td><span class="status <%= ad.is_sold ? 'status-inactive' : 'status-active' %>"><%= ad.is_sold ? 'Vendu' : 'Actif' %></span></td>
+                  <td>
+                    <form action="/admin/posts/classified/<%= ad.id %>/delete" method="POST"
+                          onsubmit="return confirm('Supprimer?')">
+                      <button class="btn btn-danger btn-xs">🗑</button>
+                    </form>
+                  </td>
+                </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        </div>
+      <% } %>
+    </div>
+
+    <!-- Study Partners -->
+    <div class="card">
+      <div class="card-header">
+        <h3>🤝 Profils Partenaires d'Étude (<%= studyPartners.length %>)</h3>
+      </div>
+      <% if (studyPartners.length === 0) { %>
+        <p style="color:var(--text-muted);font-size:.875rem;">Aucun profil.</p>
+      <% } else { %>
+        <div class="table-wrapper">
+          <table>
+            <thead><tr><th>Étudiant</th><th>Matière</th><th>Faculté</th><th>Niveau</th><th>Date</th><th>Action</th></tr></thead>
+            <tbody>
+              <% studyPartners.forEach(p => { %>
+                <tr>
+                  <td><%= p.user ? p.user.name : '—' %></td>
+                  <td><%= p.subject %></td>
+                  <td><span class="faculty-badge faculty-<%= p.faculty %>"><%= p.faculty %></span></td>
+                  <td><%= p.level %></td>
+                  <td style="font-size:.78rem;color:var(--text-muted);"><%= new Date(p.created_at).toLocaleDateString('fr-FR') %></td>
+                  <td>
+                    <form action="/admin/posts/partner/<%= p.id %>/delete" method="POST"
+                          onsubmit="return confirm('Supprimer?')">
+                      <button class="btn btn-danger btn-xs">🗑</button>
+                    </form>
+                  </td>
+                </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        </div>
+      <% } %>
+    </div>
+
+  </div>
+</div>
+<script src="/js/main.js"></script>
+</body>
+</html>

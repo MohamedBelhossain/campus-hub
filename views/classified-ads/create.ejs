@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title><%= typeof title !== 'undefined' ? title : 'Campus Hub' %> | Campus Hub UAE</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="/css/main.css"/>
+</head>
+<body>
+<%- include('../../partials/navbar') %>
+<%- if (success && success.length) { %>
+  <div class="alerts-container">
+    <% success.forEach(msg => { %>
+      <div class="alert alert-success"><span>✓</span> <%= msg %><button class="alert-close" onclick="this.parentElement.remove()">×</button></div>
+    <% }) %>
+  </div>
+<%- } %>
+<%- if (error && error.length) { %>
+  <div class="alerts-container">
+    <% error.forEach(msg => { %>
+      <div class="alert alert-error"><span>⚠</span> <%= msg %><button class="alert-close" onclick="this.parentElement.remove()">×</button></div>
+    <% }) %>
+  </div>
+<%- } %>
+<div class="page-wrapper">
+<main class="main-content">
+
+<%- include('../../layouts/main', { body: `
+<div class="page-header">
+  <div class="container">
+    <h1>📌 Publier une Annonce</h1>
+    <p class="subtitle">Vendez, louez ou proposez un service à la communauté étudiante</p>
+  </div>
+</div>
+
+<div class="container-sm section">
+  <% if (typeof errors !== 'undefined' && errors.length) { %>
+    <ul class="error-list">
+      <% errors.forEach(e => { %><li><%= e %></li><% }) %>
+    </ul>
+  <% } %>
+
+  <div class="card">
+    <form action="/classified-ads" method="POST">
+
+      <div class="form-group">
+        <label>Titre *</label>
+        <input type="text" name="title" class="form-control"
+               placeholder="Ex: Laptop HP i5 à vendre — excellent état"
+               value="<%= old.title || '' %>" required/>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>Catégorie *</label>
+          <select name="category" class="form-control" required>
+            <option value="">Sélectionner...</option>
+            <% Object.entries(CATEGORIES).forEach(([key, val]) => { %>
+              <option value="<%= key %>" <%= old.category === key ? 'selected' : '' %>><%= val %></option>
+            <% }) %>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Prix (DH)</label>
+          <input type="number" name="price" class="form-control"
+                 placeholder="Laisser vide = à discuter"
+                 value="<%= old.price || '' %>" min="0" step="10"/>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Description *</label>
+        <textarea name="description" class="form-control" rows="5"
+                  placeholder="Décrivez votre annonce en détail: état, caractéristiques, conditions..."><%= old.description || '' %></textarea>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>Localisation</label>
+          <input type="text" name="location" class="form-control"
+                 placeholder="Ex: Martil, Tétouan, M'diq..."
+                 value="<%= old.location || '' %>"/>
+        </div>
+        <div class="form-group">
+          <label>Contact *</label>
+          <input type="text" name="contact" class="form-control"
+                 placeholder="Numéro WhatsApp ou autre contact"
+                 value="<%= old.contact || '' %>" required/>
+        </div>
+      </div>
+
+      <div style="display:flex;gap:12px;margin-top:8px;">
+        <button type="submit" class="btn btn-primary">📌 Publier l'annonce</button>
+        <a href="/classified-ads" class="btn btn-outline">Annuler</a>
+      </div>
+    </form>
+  </div>
+</div>
+` }) %>
+
+</main>
+<aside class="sidebar">
+  <%- include('../../partials/sidebar') %>
+</aside>
+</div>
+<%- include('../../partials/footer') %>
+<script src="/js/main.js"></script>
+</body>
+</html>

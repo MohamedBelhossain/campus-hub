@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title><%= typeof title !== 'undefined' ? title : 'Campus Hub' %> | Campus Hub UAE</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="/css/main.css"/>
+</head>
+<body>
+<%- include('../../partials/navbar') %>
+<%- if (success && success.length) { %>
+  <div class="alerts-container">
+    <% success.forEach(msg => { %>
+      <div class="alert alert-success"><span>✓</span> <%= msg %><button class="alert-close" onclick="this.parentElement.remove()">×</button></div>
+    <% }) %>
+  </div>
+<%- } %>
+<%- if (error && error.length) { %>
+  <div class="alerts-container">
+    <% error.forEach(msg => { %>
+      <div class="alert alert-error"><span>⚠</span> <%= msg %><button class="alert-close" onclick="this.parentElement.remove()">×</button></div>
+    <% }) %>
+  </div>
+<%- } %>
+<div class="page-wrapper">
+<main class="main-content">
+
+<div class="page-header">
+  <div class="container">
+    <h1>📤 Déposer une Ressource</html>
+    <p class="subtitle">Partage tes examens, TDs, résumés avec la communauté UAE</p>
+  </div>
+</div>
+
+<div class="container section">
+  <div style="max-width:640px;margin:0 auto;">
+    <% if (errors && errors.length) { %>
+    <ul class="error-list">
+      <% errors.forEach(e => { %><li>⚠ <%= e %></li><% }) %>
+    </ul>
+    <% } %>
+
+    <form action="/resources" method="POST" enctype="multipart/form-data" class="card">
+      <div class="form-group">
+        <label>Titre de la ressource *</label>
+        <input type="text" name="title" class="form-control" placeholder="Ex: Examen Final Analyse S1 2023" value="<%= old.title || '' %>" required/>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>Faculté *</label>
+          <select name="faculty" class="form-control" required>
+            <option value="">Choisir...</option>
+            <% FACULTIES.forEach(f => { %><option value="<%= f %>" <%= old.faculty === f ? 'selected' : '' %>><%= f %></option><% }) %>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Niveau *</label>
+          <select name="level" class="form-control" required>
+            <option value="">Choisir...</option>
+            <% LEVELS.forEach(l => { %><option value="<%= l %>" <%= old.level === l ? 'selected' : '' %>><%= l %></option><% }) %>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>Module *</label>
+          <input type="text" name="module" class="form-control" placeholder="Ex: Analyse Mathématique" value="<%= old.module || '' %>" required/>
+        </div>
+        <div class="form-group">
+          <label>Type *</label>
+          <select name="type" class="form-control" required>
+            <option value="">Choisir...</option>
+            <% Object.entries(TYPES).forEach(([k,v]) => { %><option value="<%= k %>" <%= old.type === k ? 'selected' : '' %>><%= v %></option><% }) %>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Description</label>
+        <textarea name="description" class="form-control" placeholder="Décrivez brièvement le contenu de cette ressource..."><%= old.description || '' %></textarea>
+      </div>
+
+      <div class="form-group">
+        <label>Fichier * <span style="color:var(--text-muted);font-size:.8rem;">(PDF, DOC, PPT, XLS, ZIP — max 50 MB)</span></label>
+        <div id="dropZone" style="border:2px dashed var(--border);border-radius:var(--radius);padding:32px;text-align:center;cursor:pointer;transition:border-color .2s;background:var(--surface2);" onclick="document.getElementById('fileInput').click()">
+          <div id="dropText">
+            <span style="font-size:2rem;">📎</span>
+            <p style="margin-top:8px;font-weight:600;">Cliquer pour choisir un fichier</p>
+            <p style="font-size:.8rem;color:var(--text-muted);">ou glisser-déposer ici</p>
+          </div>
+          <div id="fileChosen" style="display:none;color:var(--primary);font-weight:600;"></div>
+        </div>
+        <input type="file" id="fileInput" name="file" accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.zip" style="display:none;" required onchange="showFile(this)"/>
+      </div>
+
+      <div style="display:flex;gap:12px;margin-top:8px;">
+        <button type="submit" class="btn btn-primary" style="flex:1;justify-content:center;">📤 Soumettre la ressource</button>
+        <a href="/resources" class="btn btn-outline">Annuler</a>
+      </div>
+      <p style="font-size:.78rem;color:var(--text-muted);margin-top:12px;">⚠ La ressource sera visible après validation par un administrateur.</p>
+    </form>
+  </div>
+</div>
+
+<script>
+function showFile(input) {
+  const file = input.files[0];
+  if (file) {
+    document.getElementById('dropText').style.display = 'none';
+    document.getElementById('fileChosen').style.display = 'block';
+    document.getElementById('fileChosen').textContent = '✓ ' + file.name;
+    document.getElementById('dropZone').style.borderColor = 'var(--primary)';
+  }
+}
+const dz = document.getElementById('dropZone');
+dz.addEventListener('dragover', e => { e.preventDefault(); dz.style.borderColor = 'var(--primary)'; });
+dz.addEventListener('dragleave', () => { dz.style.borderColor = 'var(--border)'; });
+dz.addEventListener('drop', e => {
+  e.preventDefault();
+  const fi = document.getElementById('fileInput');
+  fi.files = e.dataTransfer.files;
+  showFile(fi);
+});
+</script>
+
+</main>
+<aside class="sidebar">
+  <%- include('../../partials/sidebar') %>
+</aside>
+</div>
+<%- include('../../partials/footer') %>
+<script src="/js/main.js"></script>
+</body>
+</html>

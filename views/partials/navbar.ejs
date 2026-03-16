@@ -1,0 +1,50 @@
+<nav class="navbar">
+  <a href="/" class="nav-brand">Campus<span class="dot">.</span>Hub</a>
+
+  <ul class="nav-links" id="navLinks">
+    <li><a href="/resources" class="<%= locals.currentPath === '/resources' ? 'active' : '' %>">
+      <span class="icon">📚</span> Ressources
+    </a></li>
+    <li><a href="/study-partners" class="<%= locals.currentPath === '/study-partners' ? 'active' : '' %>">
+      <span class="icon">🤝</span> Partenaires
+    </a></li>
+    <li><a href="/teach-me" class="<%= locals.currentPath === '/teach-me' ? 'active' : '' %>">
+      <span class="icon">🎓</span> Teach Me
+    </a></li>
+    <li><a href="/pfe-help" class="<%= locals.currentPath === '/pfe-help' ? 'active' : '' %>">
+      <span class="icon">💡</span> PFE Help
+    </a></li>
+    <li><a href="/classified-ads" class="<%= locals.currentPath === '/classified-ads' ? 'active' : '' %>">
+      <span class="icon">📢</span> Annonces
+    </a></li>
+  </ul>
+
+  <div class="nav-actions">
+    <% if (currentUser) { %>
+      <% if (currentUser.role === 'admin') { %>
+        <a href="/admin" class="btn btn-outline btn-sm">⚙ Admin</a>
+      <% } %>
+      <div class="user-menu" id="userMenu">
+        <button class="user-menu-trigger" id="userMenuBtn">
+          <img src="<%= currentUser.getAvatarUrl() %>" alt="avatar" class="avatar avatar-sm"/>
+          <%= currentUser.name.split(' ')[0] %>
+          <span>▾</span>
+        </button>
+        <div class="user-menu-dropdown">
+          <a href="/dashboard">🏠 Tableau de bord</a>
+          <a href="/profile">👤 Mon profil</a>
+          <a href="/resources/create">📤 Déposer ressource</a>
+          <div class="divider"></div>
+          <a href="/auth/logout">🚪 Déconnexion</a>
+        </div>
+      </div>
+    <% } else { %>
+      <a href="/auth/login" class="btn btn-outline btn-sm">Connexion</a>
+      <a href="/auth/register" class="btn btn-primary btn-sm">S'inscrire</a>
+    <% } %>
+  </div>
+
+  <button class="hamburger" id="hamburger" aria-label="Menu">
+    <span></span><span></span><span></span>
+  </button>
+</nav>

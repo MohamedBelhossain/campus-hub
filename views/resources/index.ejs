@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Ressources | Campus Hub</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="/css/main.css"/>
+</head>
+<body>
+<%- include('../partials/navbar') %>
+<div class="page-header">
+  <div class="container">
+    <h1>📚 Ressources Académiques</h1>
+    <p class="subtitle">Examens, TD corrigés, résumés et cours partagés par les étudiants de l'UAE</p>
+  </div>
+</div>
+<div class="container section">
+  <form method="GET" action="/resources" class="filter-bar">
+    <div class="form-group">
+      <label>Faculté</label>
+      <select name="faculty" class="form-control">
+        <option value="">Toutes</option>
+        <% FACULTIES.forEach(function(f) { %>
+          <option value="<%= f %>" <%= filters.faculty === f ? 'selected' : '' %>><%= f %></option>
+        <% }) %>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>Type</label>
+      <select name="type" class="form-control">
+        <option value="">Tous</option>
+        <% Object.entries(TYPES).forEach(function(entry) { var key=entry[0]; var val=entry[1]; %>
+          <option value="<%= key %>" <%= filters.type === key ? 'selected' : '' %>><%= val %></option>
+        <% }) %>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>Niveau</label>
+      <select name="level" class="form-control">
+        <option value="">Tous</option>
+        <% LEVELS.forEach(function(l) { %>
+          <option value="<%= l %>" <%= filters.level === l ? 'selected' : '' %>><%= l %></option>
+        <% }) %>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>Recherche</label>
+      <input type="text" name="q" class="form-control" placeholder="Mot-clé..." value="<%= filters.q || '' %>"/>
+    </div>
+    <button type="submit" class="btn btn-primary">🔍 Filtrer</button>
+    <a href="/resources" class="btn btn-outline">Réinitialiser</a>
+  </form>
+
+  <div class="section-header">
+    <h2><span><%= resources.length %></span> ressource<%= resources.length !== 1 ? 's' : '' %></h2>
+    <% if (session.userId) { %>
+      <a href="/resources/create" class="btn btn-primary">📤 Déposer une ressource</a>
+    <% } else { %>
+      <a href="/auth/login" class="btn btn-outline">Connectez-vous pour déposer</a>
+    <% } %>
+  </div>
+
+  <% if (resources.length === 0) { %>
+    <div class="empty-state">
+      <span class="icon">📭</span>
+      <h3>Aucune ressource trouvée</h3>
+      <p>Soyez le premier à partager une ressource!</p>
+    </div>
+  <% } else { %>
+    <div class="grid grid-3">
+      <% resources.forEach(function(r) { %>
+        <div class="resource-card">
+          <div>
+            <span class="type-badge badge-<%= r.type %>"><%= TYPES[r.type] || r.type %></span>
+            <span class="faculty-badge faculty-<%= r.faculty %>" style="margin-left:6px;"><%= r.faculty %></span>
+          </div>
+          <h3><a href="/resources/<%= r.id %>" style="color:inherit;text-decoration:none;"><%= r.title %></a></h3>
+          <% if (r.description) { %>
+            <p style="font-size:.85rem;color:var(--text-muted);"><%= r.description.substring(0,100) %><%= r.description.length > 100 ? '...' : '' %></p>
+          <% } %>
+          <div class="meta">
+            <span>📖 <%= r.module %></span>
+            <span>🎓 <%= r.level %></span>
+            <span>⬇ <%= r.download_count %></span>
+          </div>
+          <div style="font-size:.78rem;color:var(--text-muted);">Par <%= r.author ? r.author.name : 'Anonyme' %></div>
+          <div class="actions">
+            <a href="/resources/<%= r.id %>" class="btn btn-outline btn-sm">Voir</a>
+            <a href="/resources/<%= r.id %>/download" class="btn btn-primary btn-sm">⬇ Télécharger</a>
+          </div>
+        </div>
+      <% }) %>
+    </div>
+  <% } %>
+</div>
+<%- include('../partials/footer') %>
+<script src="/js/main.js"></script>
+</body>
+</html>

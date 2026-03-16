@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Teach Me | Campus Hub</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="/css/main.css"/>
+</head>
+<body>
+<%- include('../partials/navbar') %>
+<div class="page-header">
+  <div class="container">
+    <h1>🎓 Teach Me — Cours Particuliers</h1>
+    <p class="subtitle">Trouvez un étudiant pour vous aider à maîtriser vos modules difficiles</p>
+  </div>
+</div>
+<div class="container section">
+  <form method="GET" action="/teach-me" class="filter-bar">
+    <div class="form-group">
+      <label>Faculté</label>
+      <select name="faculty" class="form-control">
+        <option value="">Toutes</option>
+        <% FACULTIES.forEach(function(f) { %>
+          <option value="<%= f %>" <%= filters.faculty === f ? 'selected' : '' %>><%= f %></option>
+        <% }) %>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>Matière</label>
+      <input type="text" name="subject" class="form-control" placeholder="Ex: Algorithmique..." value="<%= filters.subject || '' %>"/>
+    </div>
+    <button type="submit" class="btn btn-primary">🔍 Filtrer</button>
+    <a href="/teach-me" class="btn btn-outline">Réinitialiser</a>
+  </form>
+
+  <div class="section-header">
+    <h2><span><%= ads.length %></span> tuteur<%= ads.length !== 1 ? 's' : '' %></h2>
+    <% if (session.userId) { %>
+      <a href="/teach-me/create" class="btn btn-primary">➕ Proposer des cours</a>
+    <% } else { %>
+      <a href="/auth/login" class="btn btn-outline">Connectez-vous</a>
+    <% } %>
+  </div>
+
+  <% if (ads.length === 0) { %>
+    <div class="empty-state"><span class="icon">🎓</span><h3>Aucun tuteur disponible</h3></div>
+  <% } else { %>
+    <div class="grid grid-3">
+      <% ads.forEach(function(ad) { %>
+        <div class="ad-card">
+          <div style="display:flex;align-items:center;gap:12px;">
+            <img src="/images/default-avatar.png" class="avatar avatar-md" alt="avatar"/>
+            <div>
+              <div style="font-weight:600;font-family:'Syne',sans-serif;"><%= ad.tutor ? ad.tutor.name : 'Tuteur' %></div>
+              <% if (ad.faculty) { %><span class="faculty-badge faculty-<%= ad.faculty %>"><%= ad.faculty %></span><% } %>
+            </div>
+          </div>
+          <h3 style="font-size:1rem;"><%= ad.subject %></h3>
+          <p style="font-size:.85rem;color:var(--text-muted);"><%= ad.description.substring(0,120) %>...</p>
+          <div class="price-tag"><%= parseFloat(ad.price_per_hour).toFixed(0) %> DH <span>/ heure</span></div>
+          <div class="contact-links" style="justify-content:flex-start;">
+            <% if (ad.whatsapp) { %>
+              <a href="https://wa.me/<%= ad.whatsapp %>" target="_blank" class="contact-btn wa">WhatsApp</a>
+            <% } %>
+            <% if (ad.instagram) { %>
+              <a href="https://instagram.com/<%= ad.instagram %>" target="_blank" class="contact-btn ig">Instagram</a>
+            <% } %>
+          </div>
+          <% if (session.userId && session.userId == ad.user_id) { %>
+            <form action="/teach-me/<%= ad.id %>/delete" method="POST" onsubmit="return confirm('Supprimer?')">
+              <button class="btn btn-danger btn-xs" style="margin-top:8px;">🗑 Supprimer</button>
+            </form>
+          <% } %>
+        </div>
+      <% }) %>
+    </div>
+  <% } %>
+</div>
+<%- include('../partials/footer') %>
+<script src="/js/main.js"></script>
+</body>
+</html>

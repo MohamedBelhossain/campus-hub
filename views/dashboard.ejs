@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Tableau de Bord | Campus Hub</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="/css/main.css"/>
+</head>
+<body>
+<%- include('partials/navbar') %>
+<% if (success && success.length) { %>
+  <div class="alerts-container">
+    <% success.forEach(function(msg) { %>
+      <div class="alert alert-success"><span>✓</span> <%= msg %><button class="alert-close" onclick="this.parentElement.remove()">×</button></div>
+    <% }) %>
+  </div>
+<% } %>
+<div class="page-header">
+  <div class="container">
+    <h1>🏠 Tableau de Bord</h1>
+    <p class="subtitle">Bienvenue, <%= user ? user.name : '' %> 👋</p>
+  </div>
+</div>
+<div class="container section">
+  <div class="grid grid-3" style="margin-bottom:32px;">
+    <a href="/resources/create" class="feature-card"><span class="icon">📤</span><h3>Déposer une ressource</h3><p>Partager examens, TDs, résumés</p></a>
+    <a href="/study-partners/create" class="feature-card"><span class="icon">🤝</span><h3>Chercher un partenaire</h3><p>Créer votre profil partenaire</p></a>
+    <a href="/classified-ads/create" class="feature-card"><span class="icon">📌</span><h3>Publier une annonce</h3><p>Vendre, louer, proposer</p></a>
+  </div>
+
+  <div class="grid grid-2">
+    <div class="card">
+      <div class="card-header">
+        <h3>📚 Mes Ressources</h3>
+        <a href="/resources/create" class="btn btn-primary btn-sm">+ Ajouter</a>
+      </div>
+      <% if (myResources && myResources.length > 0) { %>
+        <% myResources.forEach(function(r) { %>
+          <div style="padding:10px 0;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;">
+            <div>
+              <div style="font-weight:500;font-size:.875rem;"><%= r.title %></div>
+              <div style="font-size:.75rem;color:var(--text-muted);"><%= r.faculty %> • <%= r.level %></div>
+            </div>
+            <span class="status status-<%= r.status %>"><%= r.status %></span>
+          </div>
+        <% }) %>
+      <% } else { %>
+        <p style="color:var(--text-muted);font-size:.875rem;">Aucune ressource déposée.</p>
+      <% } %>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <h3>📌 Mes Annonces</h3>
+        <a href="/classified-ads/create" class="btn btn-primary btn-sm">+ Ajouter</a>
+      </div>
+      <% if (myAds && myAds.length > 0) { %>
+        <% myAds.forEach(function(ad) { %>
+          <div style="padding:10px 0;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;">
+            <div>
+              <div style="font-weight:500;font-size:.875rem;"><%= ad.title %></div>
+              <div style="font-size:.75rem;color:var(--text-muted);"><%= ad.category %></div>
+            </div>
+            <span class="status <%= ad.is_sold ? 'status-inactive' : 'status-active' %>"><%= ad.is_sold ? 'Vendu' : 'Actif' %></span>
+          </div>
+        <% }) %>
+      <% } else { %>
+        <p style="color:var(--text-muted);font-size:.875rem;">Aucune annonce publiée.</p>
+      <% } %>
+    </div>
+  </div>
+</div>
+<%- include('partials/footer') %>
+<script src="/js/main.js"></script>
+</body>
+</html>

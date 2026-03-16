@@ -1,0 +1,51 @@
+<div class="sidebar-section">
+  <h4>Navigation rapide</h4>
+  <ul style="list-style:none;display:flex;flex-direction:column;gap:4px;">
+    <li><a href="/resources" style="display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:8px;color:var(--text);text-decoration:none;font-size:.875rem;" onmouseover="this.style.background='var(--surface2)'" onmouseout="this.style.background='transparent'">📚 Ressources</a></li>
+    <li><a href="/study-partners" style="display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:8px;color:var(--text);text-decoration:none;font-size:.875rem;" onmouseover="this.style.background='var(--surface2)'" onmouseout="this.style.background='transparent'">🤝 Partenaires d'étude</a></li>
+    <li><a href="/teach-me" style="display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:8px;color:var(--text);text-decoration:none;font-size:.875rem;" onmouseover="this.style.background='var(--surface2)'" onmouseout="this.style.background='transparent'">🎓 Cours particuliers</a></li>
+    <li><a href="/pfe-help" style="display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:8px;color:var(--text);text-decoration:none;font-size:.875rem;" onmouseover="this.style.background='var(--surface2)'" onmouseout="this.style.background='transparent'">💡 Aide PFE</a></li>
+    <li><a href="/classified-ads" style="display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:8px;color:var(--text);text-decoration:none;font-size:.875rem;" onmouseover="this.style.background='var(--surface2)'" onmouseout="this.style.background='transparent'">📢 Petites annonces</a></li>
+  </ul>
+</div>
+
+<% if (currentUser) { %>
+<div class="sidebar-section">
+  <h4>Mes actions</h4>
+  <div style="display:flex;flex-direction:column;gap:8px;">
+    <a href="/resources/create" class="btn btn-primary btn-sm" style="justify-content:center;">+ Déposer ressource</a>
+    <a href="/study-partners/create" class="btn btn-outline btn-sm" style="justify-content:center;">+ Chercher partenaire</a>
+    <a href="/pfe-help/create" class="btn btn-outline btn-sm" style="justify-content:center;">+ Annonce PFE</a>
+    <a href="/classified-ads/create" class="btn btn-outline btn-sm" style="justify-content:center;">+ Petite annonce</a>
+  </div>
+</div>
+<% } %>
+
+<% if (sidebarAds && sidebarAds.length) { %>
+<div class="sidebar-section">
+  <h4>Partenaires</h4>
+  <% sidebarAds.forEach(ad => { %>
+  <div class="sponsored-card">
+    <div class="sponsored-label">Sponsorisé</div>
+    <h4><%= ad.title %></h4>
+    <% if (ad.description) { %><p><%= ad.description.substring(0,80) %>...</p><% } %>
+    <% if (ad.link) { %>
+      <a href="<%= ad.link %>" target="_blank" style="font-size:.8rem;color:var(--primary);font-weight:600;">Voir plus →</a>
+    <% } %>
+    <div style="font-size:.75rem;color:var(--text-muted);margin-top:6px;">📞 <%= ad.contact %></div>
+  </div>
+  <% }) %>
+</div>
+<% } %>
+
+<div class="sidebar-section">
+  <h4>Facultés UAE</h4>
+  <div style="display:flex;flex-wrap:wrap;gap:6px;">
+    <a href="/resources?faculty=ENSA" class="faculty-badge faculty-ENSA" style="text-decoration:none;">ENSA</a>
+    <a href="/resources?faculty=FST" class="faculty-badge faculty-FST" style="text-decoration:none;">FST</a>
+    <a href="/resources?faculty=FS" class="faculty-badge faculty-FS" style="text-decoration:none;">FS</a>
+    <a href="/resources?faculty=FPL" class="faculty-badge faculty-FPL" style="text-decoration:none;">FPL</a>
+    <a href="/resources?faculty=ENCG" class="faculty-badge faculty-ENCG" style="text-decoration:none;">ENCG</a>
+    <a href="/resources?faculty=FLSH" class="faculty-badge faculty-FLSH" style="text-decoration:none;">FLSH</a>
+  </div>
+</div>

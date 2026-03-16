@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Admin Dashboard | Campus Hub</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="/css/main.css"/>
+</head>
+<body>
+<div class="admin-layout">
+
+  <!-- Sidebar -->
+  <div class="admin-sidebar">
+    <div class="brand">⚙ Campus Hub Admin</div>
+    <nav class="admin-nav">
+      <a href="/admin" class="active">📊 Dashboard</a>
+      <a href="/admin/users">👥 Utilisateurs</a>
+      <a href="/admin/resources?status=pending">📚 Ressources</a>
+      <a href="/admin/posts">📌 Publications</a>
+      <a href="/admin/sponsored-ads">💰 Annonces Sponsorisées</a>
+      <div style="border-top:1px solid rgba(255,255,255,.1);margin:16px 0;"></div>
+      <a href="/">🏠 Voir le site</a>
+      <a href="/auth/logout" style="color:#f87171;">🚪 Déconnexion</a>
+    </nav>
+  </div>
+
+  <!-- Main -->
+  <div class="admin-main">
+    <div class="admin-topbar">
+      <h1 style="font-size:1.5rem;">Tableau de Bord</h1>
+      <span style="font-size:.875rem;color:var(--text-muted);">
+        Bonjour, <%= session.userName %> 👋
+      </span>
+    </div>
+
+    <% if (success && success.length) { %>
+      <% success.forEach(msg => { %>
+        <div class="alert alert-success" style="margin-bottom:16px;"><span>✓</span> <%= msg %></div>
+      <% }) %>
+    <% } %>
+
+    <!-- Stats -->
+    <div class="grid grid-4" style="margin-bottom:32px;">
+      <div class="stat-card">
+        <div class="number"><%= userCount %></div>
+        <div class="label">Utilisateurs inscrits</div>
+      </div>
+      <div class="stat-card">
+        <div class="number"><%= resourceCount %></div>
+        <div class="label">Ressources publiées</div>
+      </div>
+      <div class="stat-card" style="<%= pendingCount > 0 ? 'border-color:var(--warning);' : '' %>">
+        <div class="number" style="<%= pendingCount > 0 ? 'color:var(--warning);' : '' %>"><%= pendingCount %></div>
+        <div class="label">Ressources en attente</div>
+      </div>
+      <div class="stat-card">
+        <div class="number"><%= adCount %></div>
+        <div class="label">Annonces actives</div>
+      </div>
+    </div>
+
+    <div class="grid grid-2">
+      <!-- Pending resources -->
+      <div class="card">
+        <div class="card-header">
+          <h3>📚 Ressources en attente</h3>
+          <a href="/admin/resources?status=pending" class="btn btn-outline btn-sm">Voir tout</a>
+        </div>
+        <% if (pendingResources.length === 0) { %>
+          <p style="color:var(--text-muted);font-size:.875rem;">Aucune ressource en attente ✓</p>
+        <% } else { %>
+          <div class="table-wrapper">
+            <table>
+              <thead>
+                <tr><th>Titre</th><th>Par</th><th>Actions</th></tr>
+              </thead>
+              <tbody>
+                <% pendingResources.forEach(r => { %>
+                  <tr>
+                    <td style="max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">
+                      <%= r.title %>
+                    </td>
+                    <td><%= r.author ? r.author.name : '—' %></td>
+                    <td style="white-space:nowrap;">
+                      <form action="/admin/resources/<%= r.id %>/approve" method="POST" style="display:inline;">
+                        <button class="btn btn-success btn-xs">✓</button>
+                      </form>
+                      <form action="/admin/resources/<%= r.id %>/reject" method="POST" style="display:inline;margin-left:4px;">
+                        <button class="btn btn-danger btn-xs">✗</button>
+                      </form>
+                    </td>
+                  </tr>
+                <% }) %>
+              </tbody>
+            </table>
+          </div>
+        <% } %>
+      </div>
+
+      <!-- Recent users -->
+      <div class="card">
+        <div class="card-header">
+          <h3>👥 Derniers inscrits</h3>
+          <a href="/admin/users" class="btn btn-outline btn-sm">Voir tout</a>
+        </div>
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr><th>Nom</th><th>Faculté</th><th>Rôle</th><th>Date</th></tr>
+            </thead>
+            <tbody>
+              <% recentUsers.forEach(u => { %>
+                <tr>
+                  <td><%= u.name %></td>
+                  <td>
+                    <% if (u.faculty) { %>
+                      <span class="faculty-badge faculty-<%= u.faculty %>"><%= u.faculty %></span>
+                    <% } else { %>—<% } %>
+                  </td>
+                  <td>
+                    <span class="status <%= u.role === 'admin' ? 'status-approved' : 'status-pending' %>">
+                      <%= u.role %>
+                    </span>
+                  </td>
+                  <td style="font-size:.78rem;color:var(--text-muted);">
+                    <%= new Date(u.created_at).toLocaleDateString('fr-FR') %>
+                  </td>
+                </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="/js/main.js"></script>
+</body>
+</html>

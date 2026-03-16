@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title><%= typeof title !== 'undefined' ? title : 'Campus Hub' %> | Campus Hub UAE</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="/css/main.css"/>
+</head>
+<body>
+<%- include('../../partials/navbar') %>
+<%- if (success && success.length) { %>
+  <div class="alerts-container">
+    <% success.forEach(msg => { %>
+      <div class="alert alert-success"><span>✓</span> <%= msg %><button class="alert-close" onclick="this.parentElement.remove()">×</button></div>
+    <% }) %>
+  </div>
+<%- } %>
+<%- if (error && error.length) { %>
+  <div class="alerts-container">
+    <% error.forEach(msg => { %>
+      <div class="alert alert-error"><span>⚠</span> <%= msg %><button class="alert-close" onclick="this.parentElement.remove()">×</button></div>
+    <% }) %>
+  </div>
+<%- } %>
+<div class="page-wrapper">
+<main class="main-content">
+
+<%- include('../../layouts/main', { body: `
+<div class="page-header">
+  <div class="container">
+    <h1>💡 Publier une Annonce PFE</h1>
+    <p class="subtitle">Demandez de l'aide ou proposez vos services pour les projets de fin d'études</p>
+  </div>
+</div>
+
+<div class="container-sm section">
+  <% if (typeof errors !== 'undefined' && errors.length) { %>
+    <ul class="error-list">
+      <% errors.forEach(e => { %><li><%= e %></li><% }) %>
+    </ul>
+  <% } %>
+
+  <div class="card">
+    <form action="/pfe-help" method="POST">
+
+      <div class="form-group">
+        <label>Type d'annonce *</label>
+        <div style="display:flex;gap:12px;margin-top:6px;">
+          <label style="display:flex;align-items:center;gap:8px;cursor:pointer;padding:12px 20px;border:1.5px solid var(--border);border-radius:8px;flex:1;transition:all .15s;" id="lbl-offer">
+            <input type="radio" name="type" value="offer" <%= old.type === 'offer' ? 'checked' : '' %> onchange="updateTypeStyle()" style="accent-color:var(--primary);"/>
+            <span>🛠 <strong>Je propose</strong> de l'aide PFE</span>
+          </label>
+          <label style="display:flex;align-items:center;gap:8px;cursor:pointer;padding:12px 20px;border:1.5px solid var(--border);border-radius:8px;flex:1;transition:all .15s;" id="lbl-request">
+            <input type="radio" name="type" value="request" <%= old.type === 'request' ? 'checked' : '' %> onchange="updateTypeStyle()" style="accent-color:var(--primary);"/>
+            <span>🙋 <strong>Je cherche</strong> de l'aide PFE</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Titre *</label>
+        <input type="text" name="title" class="form-control"
+               placeholder="Ex: Développement application mobile Flutter pour PFE ENSA"
+               value="<%= old.title || '' %>" required/>
+      </div>
+
+      <div class="form-group">
+        <label>Description *</label>
+        <textarea name="description" class="form-control" rows="5"
+                  placeholder="Décrivez le projet, les technologies, ce que vous cherchez ou proposez..."><%= old.description || '' %></textarea>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>Faculté</label>
+          <select name="faculty" class="form-control">
+            <option value="">Non spécifiée</option>
+            <% FACULTIES.forEach(f => { %>
+              <option value="<%= f %>" <%= old.faculty === f ? 'selected' : '' %>><%= f %></option>
+            <% }) %>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Budget / Prix (DH)</label>
+          <input type="number" name="price" class="form-control" placeholder="Laisser vide = négociable"
+                 value="<%= old.price || '' %>" min="0" step="50"/>
+          <div class="form-hint">Laisser vide si le prix est négociable</div>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Technologies / Stack</label>
+        <input type="text" name="technologies" class="form-control"
+               placeholder="Ex: Laravel, React, MySQL, Python, TensorFlow..."
+               value="<%= old.technologies || '' %>"/>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>WhatsApp</label>
+          <input type="text" name="whatsapp" class="form-control" placeholder="0612345678"
+                 value="<%= old.whatsapp || '' %>"/>
+        </div>
+        <div class="form-group">
+          <label>Instagram</label>
+          <input type="text" name="instagram" class="form-control" placeholder="@votre_pseudo"
+                 value="<%= old.instagram || '' %>"/>
+        </div>
+      </div>
+
+      <div style="display:flex;gap:12px;margin-top:8px;">
+        <button type="submit" class="btn btn-primary">💡 Publier l'annonce</button>
+        <a href="/pfe-help" class="btn btn-outline">Annuler</a>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+function updateTypeStyle() {
+  const offer = document.querySelector('input[value="offer"]');
+  const request = document.querySelector('input[value="request"]');
+  document.getElementById('lbl-offer').style.borderColor = offer.checked ? 'var(--primary)' : 'var(--border)';
+  document.getElementById('lbl-offer').style.background = offer.checked ? 'var(--primary-light)' : '';
+  document.getElementById('lbl-request').style.borderColor = request.checked ? 'var(--primary)' : 'var(--border)';
+  document.getElementById('lbl-request').style.background = request.checked ? 'var(--primary-light)' : '';
+}
+updateTypeStyle();
+</script>
+` }) %>
+
+</main>
+<aside class="sidebar">
+  <%- include('../../partials/sidebar') %>
+</aside>
+</div>
+<%- include('../../partials/footer') %>
+<script src="/js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title><%= typeof title !== 'undefined' ? title : 'Campus Hub' %> | Campus Hub UAE</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="/css/main.css"/>
+</head>
+<body>
+<%- include('../../partials/navbar') %>
+<%- if (success && success.length) { %>
+  <div class="alerts-container">
+    <% success.forEach(msg => { %>
+      <div class="alert alert-success"><span>✓</span> <%= msg %><button class="alert-close" onclick="this.parentElement.remove()">×</button></div>
+    <% }) %>
+  </div>
+<%- } %>
+<%- if (error && error.length) { %>
+  <div class="alerts-container">
+    <% error.forEach(msg => { %>
+      <div class="alert alert-error"><span>⚠</span> <%= msg %><button class="alert-close" onclick="this.parentElement.remove()">×</button></div>
+    <% }) %>
+  </div>
+<%- } %>
+<div class="page-wrapper">
+<main class="main-content">
+
+<div class="page-header">
+  <div class="container">
+    <div style="display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+      <div>
+        <div style="display:flex;gap:8px;margin-bottom:8px;flex-wrap:wrap;">
+          <span class="tag tag-<%= post.type %>"><%= post.type==='offer'?'✅ Offre d\'aide':'🙋 Demande d\'aide' %></span>
+          <% if (post.faculty) { %><span class="faculty-badge faculty-<%= post.faculty %>"><%= post.faculty %></span><% } %>
+        </div>
+        <h1 style="font-size:1.5rem;"><%= post.title %></h1>
+        <p class="subtitle">Par <%= post.author ? post.author.name : 'Étudiant' %></p>
+      </div>
+      <% if (session.userId && (session.userId === post.user_id || session.userRole === 'admin')) { %>
+        <form action="/pfe-help/<%= post.id %>/delete" method="POST" onsubmit="return confirm('Supprimer ?')">
+          <button type="submit" class="btn btn-danger">🗑 Supprimer</button>
+        </form>
+      <% } %>
+    </div>
+  </div>
+</div>
+
+<div class="container section">
+  <div style="max-width:800px;">
+    <div class="card" style="margin-bottom:20px;">
+      <h3 style="margin-bottom:12px;">Description</h3>
+      <p style="white-space:pre-line;"><%= post.description %></p>
+    </div>
+    <div class="card" style="margin-bottom:20px;">
+      <div class="grid grid-2" style="gap:16px;">
+        <div><strong>Type :</strong> <%= post.type==='offer'?'Offre d\'aide':'Demande d\'aide' %></div>
+        <% if (post.price) { %><div><strong>Budget :</strong> <span class="price-tag" style="font-size:1rem;"><%= post.price %> DH</span></div><% } else { %><div><strong>Budget :</strong> À négocier</div><% } %>
+        <% if (post.technologies) { %>
+        <div style="grid-column:1/-1;">
+          <strong>Technologies :</strong>
+          <div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:6px;">
+            <% post.technologies.split(',').forEach(t => { %>
+              <span style="background:var(--primary-light);color:var(--primary);padding:2px 10px;border-radius:20px;font-size:.8rem;font-weight:500;"><%= t.trim() %></span>
+            <% }) %>
+          </div>
+        </div>
+        <% } %>
+      </div>
+      <div style="margin-top:16px;padding-top:16px;border-top:1px solid var(--border);">
+        <strong>Contact :</strong>
+        <div style="display:flex;gap:10px;margin-top:10px;flex-wrap:wrap;">
+          <% if (post.whatsapp) { %><a href="https://wa.me/<%= post.whatsapp %>" target="_blank" class="contact-btn wa">📱 WhatsApp</a><% } %>
+          <% if (post.instagram) { %><a href="https://instagram.com/<%= post.instagram %>" target="_blank" class="contact-btn ig">📸 Instagram</a><% } %>
+        </div>
+      </div>
+    </div>
+
+    <!-- Comments -->
+    <div class="card">
+      <h3 style="margin-bottom:20px;">💬 Commentaires (<%= comments.length %>)</h3>
+      <% if (session.userId) { %>
+      <form action="/pfe-help/<%= post.id %>/comment" method="POST" style="margin-bottom:20px;padding-bottom:20px;border-bottom:1px solid var(--border);">
+        <textarea name="content" class="form-control" placeholder="Votre commentaire..." rows="3" required></textarea>
+        <button type="submit" class="btn btn-primary btn-sm" style="margin-top:8px;">Envoyer</button>
+      </form>
+      <% } %>
+      <% comments.forEach(c => { %>
+      <div class="comment">
+        <img src="<%= c.author ? c.author.getAvatarUrl() : '/images/default-avatar.png' %>" class="avatar avatar-sm"/>
+        <div class="comment-body">
+          <strong style="font-size:.875rem;"><%= c.author ? c.author.name : 'Utilisateur' %></strong>
+          <div class="comment-meta"><%= new Date(c.created_at).toLocaleDateString('fr-FR') %></div>
+          <div class="comment-text"><%= c.content %></div>
+        </div>
+      </div>
+      <% }) %>
+      <% if (!comments.length) { %><p style="color:var(--text-muted);font-size:.875rem;">Aucun commentaire.</p><% } %>
+    </div>
+    <div style="margin-top:20px;"><a href="/pfe-help" class="btn btn-outline">← Retour</a></div>
+  </div>
+</div>
+
+</main>
+<aside class="sidebar">
+  <%- include('../../partials/sidebar') %>
+</aside>
+</div>
+<%- include('../../partials/footer') %>
+<script src="/js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Ressources | Admin Campus Hub</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="/css/main.css"/>
+</head>
+<body>
+<div class="admin-layout">
+  <div class="admin-sidebar">
+    <div class="brand">⚙ Campus Hub Admin</div>
+    <nav class="admin-nav">
+      <a href="/admin">📊 Dashboard</a>
+      <a href="/admin/users">👥 Utilisateurs</a>
+      <a href="/admin/resources?status=pending" class="active">📚 Ressources</a>
+      <a href="/admin/posts">📌 Publications</a>
+      <a href="/admin/sponsored-ads">💰 Annonces Sponsorisées</a>
+      <div style="border-top:1px solid rgba(255,255,255,.1);margin:16px 0;"></div>
+      <a href="/">🏠 Voir le site</a>
+      <a href="/auth/logout" style="color:#f87171;">🚪 Déconnexion</a>
+    </nav>
+  </div>
+
+  <div class="admin-main">
+    <div class="admin-topbar">
+      <h1 style="font-size:1.5rem;">📚 Gestion des Ressources</h1>
+    </div>
+
+    <% if (success && success.length) { %>
+      <% success.forEach(msg => { %>
+        <div class="alert alert-success" style="margin-bottom:16px;"><span>✓</span> <%= msg %></div>
+      <% }) %>
+    <% } %>
+
+    <!-- Filter tabs -->
+    <div style="display:flex;gap:8px;margin-bottom:20px;">
+      <a href="/admin/resources" class="btn <%= currentStatus === 'all' ? 'btn-primary' : 'btn-outline' %> btn-sm">Toutes</a>
+      <a href="/admin/resources?status=pending" class="btn <%= currentStatus === 'pending' ? 'btn-primary' : 'btn-outline' %> btn-sm">⏳ En attente</a>
+      <a href="/admin/resources?status=approved" class="btn <%= currentStatus === 'approved' ? 'btn-primary' : 'btn-outline' %> btn-sm">✓ Approuvées</a>
+      <a href="/admin/resources?status=rejected" class="btn <%= currentStatus === 'rejected' ? 'btn-primary' : 'btn-outline' %> btn-sm">✗ Rejetées</a>
+    </div>
+
+    <div class="card">
+      <% if (resources.length === 0) { %>
+        <div class="empty-state" style="padding:40px;">
+          <span class="icon">📭</span>
+          <h3>Aucune ressource dans cette catégorie</h3>
+        </div>
+      <% } else { %>
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>Titre</th>
+                <th>Auteur</th>
+                <th>Faculté</th>
+                <th>Type</th>
+                <th>Fichier</th>
+                <th>Statut</th>
+                <th>Date</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% resources.forEach(r => { %>
+                <tr>
+                  <td style="max-width:200px;">
+                    <div style="font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="<%= r.title %>">
+                      <%= r.title %>
+                    </div>
+                    <div style="font-size:.75rem;color:var(--text-muted);">
+                      <%= r.module %> — <%= r.level %>
+                    </div>
+                  </td>
+                  <td style="font-size:.85rem;"><%= r.author ? r.author.name : '—' %></td>
+                  <td>
+                    <span class="faculty-badge faculty-<%= r.faculty %>"><%= r.faculty %></span>
+                  </td>
+                  <td style="font-size:.8rem;"><%= r.type %></td>
+                  <td style="font-size:.78rem;color:var(--text-muted);"><%= r.file_size || '—' %></td>
+                  <td>
+                    <span class="status status-<%= r.status %>"><%= r.status %></span>
+                  </td>
+                  <td style="font-size:.78rem;color:var(--text-muted);">
+                    <%= new Date(r.created_at).toLocaleDateString('fr-FR') %>
+                  </td>
+                  <td style="white-space:nowrap;">
+                    <div style="display:flex;gap:4px;flex-wrap:wrap;">
+                      <% if (r.status === 'pending') { %>
+                        <form action="/admin/resources/<%= r.id %>/approve" method="POST" style="display:inline;">
+                          <button class="btn btn-success btn-xs" title="Approuver">✓</button>
+                        </form>
+                        <form action="/admin/resources/<%= r.id %>/reject" method="POST" style="display:inline;">
+                          <button class="btn btn-outline btn-xs" title="Rejeter">✗</button>
+                        </form>
+                      <% } %>
+                      <form action="/admin/resources/<%= r.id %>/delete" method="POST"
+                            onsubmit="return confirm('Supprimer définitivement?')" style="display:inline;">
+                        <button class="btn btn-danger btn-xs" title="Supprimer">🗑</button>
+                      </form>
+                    </div>
+                  </td>
+                </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        </div>
+      <% } %>
+    </div>
+  </div>
+</div>
+<script src="/js/main.js"></script>
+</body>
+</html>

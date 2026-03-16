@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title><%= typeof title !== 'undefined' ? title : 'Campus Hub' %> | Campus Hub UAE</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="/css/main.css"/>
+</head>
+<body>
+<%- include('../../partials/navbar') %>
+<%- if (success && success.length) { %>
+  <div class="alerts-container">
+    <% success.forEach(msg => { %>
+      <div class="alert alert-success"><span>✓</span> <%= msg %><button class="alert-close" onclick="this.parentElement.remove()">×</button></div>
+    <% }) %>
+  </div>
+<%- } %>
+<%- if (error && error.length) { %>
+  <div class="alerts-container">
+    <% error.forEach(msg => { %>
+      <div class="alert alert-error"><span>⚠</span> <%= msg %><button class="alert-close" onclick="this.parentElement.remove()">×</button></div>
+    <% }) %>
+  </div>
+<%- } %>
+<div class="page-wrapper">
+<main class="main-content">
+
+<div class="page-header">
+  <div class="container">
+    <div style="display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+      <div>
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap;">
+          <span class="type-badge badge-<%= resource.type %>"><%= TYPES[resource.type] %></span>
+          <span class="faculty-badge faculty-<%= resource.faculty %>"><%= resource.faculty %></span>
+          <span style="font-size:.8rem;color:var(--text-muted);">🎓 <%= resource.level %></span>
+        </div>
+        <h1 style="font-size:1.5rem;"><%= resource.title %></h1>
+        <p class="subtitle">Module : <%= resource.module %> · Par <%= resource.author ? resource.author.name : 'Inconnu' %></p>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <a href="/resources/<%= resource.id %>/download" class="btn btn-primary">⬇ Télécharger (<%= resource.file_size || '—' %>)</a>
+        <% if (session.userId && (session.userId === resource.user_id || session.userRole === 'admin')) { %>
+          <form action="/resources/<%= resource.id %>/delete" method="POST" onsubmit="return confirm('Supprimer cette ressource ?')">
+            <button type="submit" class="btn btn-danger">🗑 Supprimer</button>
+          </form>
+        <% } %>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="container section">
+  <div style="max-width:800px;">
+    <% if (resource.description) { %>
+    <div class="card" style="margin-bottom:24px;">
+      <h3 style="margin-bottom:12px;">Description</h3>
+      <p><%= resource.description %></p>
+    </div>
+    <% } %>
+
+    <div class="card" style="margin-bottom:24px;">
+      <h3 style="margin-bottom:16px;">📋 Informations</h3>
+      <div class="grid grid-2" style="gap:12px;">
+        <div><strong>Fichier :</strong> <%= resource.file_name %></div>
+        <div><strong>Taille :</strong> <%= resource.file_size || '—' %></div>
+        <div><strong>Téléchargements :</strong> <%= resource.download_count %></div>
+        <div><strong>Publié le :</strong> <%= new Date(resource.created_at).toLocaleDateString('fr-FR') %></div>
+      </div>
+    </div>
+
+    <!-- Comments -->
+    <div class="card">
+      <h3 style="margin-bottom:20px;">💬 Commentaires (<%= comments.length %>)</h3>
+
+      <% if (session.userId) { %>
+      <form action="/resources/<%= resource.id %>/comment" method="POST" style="margin-bottom:24px;padding-bottom:24px;border-bottom:1px solid var(--border);">
+        <div class="form-group" style="margin-bottom:8px;">
+          <textarea name="content" class="form-control" placeholder="Laisser un commentaire..." rows="3" required></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary btn-sm">Envoyer</button>
+      </form>
+      <% } else { %>
+      <p style="margin-bottom:20px;font-size:.875rem;color:var(--text-muted);">
+        <a href="/auth/login">Connectez-vous</a> pour laisser un commentaire.
+      </p>
+      <% } %>
+
+      <% if (comments.length) { %>
+        <% comments.forEach(c => { %>
+        <div class="comment">
+          <img src="<%= c.author ? c.author.getAvatarUrl() : '/images/default-avatar.png' %>" class="avatar avatar-sm"/>
+          <div class="comment-body">
+            <strong style="font-size:.875rem;"><%= c.author ? c.author.name : 'Utilisateur' %></strong>
+            <div class="comment-meta"><%= new Date(c.created_at).toLocaleDateString('fr-FR') %></div>
+            <div class="comment-text"><%= c.content %></div>
+          </div>
+        </div>
+        <% }) %>
+      <% } else { %>
+        <p style="color:var(--text-muted);font-size:.875rem;">Aucun commentaire pour l'instant. Soyez le premier!</p>
+      <% } %>
+    </div>
+
+    <div style="margin-top:20px;">
+      <a href="/resources" class="btn btn-outline">← Retour aux ressources</a>
+    </div>
+  </div>
+</div>
+
+</main>
+<aside class="sidebar">
+  <%- include('../../partials/sidebar') %>
+</aside>
+</div>
+<%- include('../../partials/footer') %>
+<script src="/js/main.js"></script>
+</body>
+</html>

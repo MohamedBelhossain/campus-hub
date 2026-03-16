@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Aide PFE | Campus Hub</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="/css/main.css"/>
+</head>
+<body>
+<%- include('../partials/navbar') %>
+<div class="page-header">
+  <div class="container">
+    <h1>💡 Aide PFE</h1>
+    <p class="subtitle">Trouvez de l'aide pour votre projet de fin d'études ou proposez vos services</p>
+  </div>
+</div>
+<div class="container section">
+  <form method="GET" action="/pfe-help" class="filter-bar">
+    <div class="form-group">
+      <label>Type</label>
+      <select name="type" class="form-control">
+        <option value="">Tous</option>
+        <option value="request" <%= filters.type === 'request' ? 'selected' : '' %>>🙋 Demandes</option>
+        <option value="offer" <%= filters.type === 'offer' ? 'selected' : '' %>>🛠 Offres</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>Faculté</label>
+      <select name="faculty" class="form-control">
+        <option value="">Toutes</option>
+        <% FACULTIES.forEach(function(f) { %>
+          <option value="<%= f %>" <%= filters.faculty === f ? 'selected' : '' %>><%= f %></option>
+        <% }) %>
+      </select>
+    </div>
+    <button type="submit" class="btn btn-primary">🔍 Filtrer</button>
+    <a href="/pfe-help" class="btn btn-outline">Réinitialiser</a>
+  </form>
+
+  <div class="section-header">
+    <h2><span><%= posts.length %></span> annonce<%= posts.length !== 1 ? 's' : '' %></h2>
+    <% if (session.userId) { %>
+      <a href="/pfe-help/create" class="btn btn-primary">➕ Publier une annonce</a>
+    <% } else { %>
+      <a href="/auth/login" class="btn btn-outline">Connectez-vous</a>
+    <% } %>
+  </div>
+
+  <% if (posts.length === 0) { %>
+    <div class="empty-state"><span class="icon">💡</span><h3>Aucune annonce PFE</h3></div>
+  <% } else { %>
+    <div class="grid grid-3">
+      <% posts.forEach(function(p) { %>
+        <div class="ad-card">
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <span class="tag tag-<%= p.type %>"><%= p.type === 'offer' ? '🛠 Offre' : '🙋 Demande' %></span>
+            <% if (p.faculty) { %><span class="faculty-badge faculty-<%= p.faculty %>"><%= p.faculty %></span><% } %>
+          </div>
+          <h3 style="font-size:1rem;">
+            <a href="/pfe-help/<%= p.id %>" style="color:inherit;text-decoration:none;"><%= p.title %></a>
+          </h3>
+          <p style="font-size:.85rem;color:var(--text-muted);"><%= p.description.substring(0,120) %>...</p>
+          <% if (p.technologies) { %><div style="font-size:.8rem;color:var(--primary);"><code><%= p.technologies %></code></div><% } %>
+          <% if (p.price) { %><div class="price-tag"><%= parseFloat(p.price).toFixed(0) %> DH</div><% } else { %><div style="font-size:.85rem;color:var(--text-muted);">Prix: Négociable</div><% } %>
+          <div style="display:flex;gap:8px;margin-top:8px;">
+            <a href="/pfe-help/<%= p.id %>" class="btn btn-outline btn-sm">Voir détails</a>
+            <% if (p.whatsapp) { %><a href="https://wa.me/<%= p.whatsapp %>" target="_blank" class="contact-btn wa" style="padding:5px 12px;border-radius:6px;font-size:.8rem;">WhatsApp</a><% } %>
+          </div>
+        </div>
+      <% }) %>
+    </div>
+  <% } %>
+</div>
+<%- include('../partials/footer') %>
+<script src="/js/main.js"></script>
+</body>
+</html>
